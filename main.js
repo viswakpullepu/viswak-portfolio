@@ -71,10 +71,6 @@ if (cursor && !isMobile) {
       ease: "power2.out"
     });
   });
-} else if (cursor) {
-  cursor.style.display = 'none';
-}
-
   const interactiveElements = document.querySelectorAll('a, button, .glass-card, .btn, .project-card');
   interactiveElements.forEach(el => {
     el.addEventListener('mouseenter', () => {
@@ -84,6 +80,9 @@ if (cursor && !isMobile) {
       gsap.to(cursor, { scale: 1, opacity: 1, duration: 0.3, backgroundColor: 'var(--accent-primary)' });
     });
   });
+} else if (cursor) {
+  cursor.style.display = 'none';
+}
 
 // Cinematic Preloader Dismissal (Optimized for Speed)
 const dismissLoader = () => {
@@ -193,24 +192,47 @@ async function fetchGitHubRepos() {
   if (!container) return;
   try {
     const response = await fetch('https://api.github.com/users/viswakpullepu/repos?sort=updated&per_page=6');
+    if (!response.ok) {
+      throw new Error(`GitHub API error: ${response.status}`);
+    }
     const repos = await response.json();
-    
+    if (!Array.isArray(repos)) {
+      throw new Error('Unexpected GitHub API response');
+    }
+
     container.innerHTML = '';
     repos.forEach(repo => {
       const card = document.createElement('div');
       card.className = 'glass-card repo-card reveal-stagger';
-      card.innerHTML = `
-        <div>
-          <h3 style="color: var(--accent-primary);">${repo.name}</h3>
-          <p style="font-size: 0.9rem; margin-top: 0.5rem; color: var(--text-dim);">${repo.description || 'Exploring the boundaries of code.'}</p>
-        </div>
-        <div class="repo-meta">
-          <span>⭐ ${repo.stargazers_count}</span>
-          <span>${repo.language || 'Tech'}</span>
-          <span>${new Date(repo.updated_at).toLocaleDateString()}</span>
-        </div>
-        <a href="${repo.html_url}" target="_blank" class="btn btn-secondary" style="margin-top: 1.5rem; font-size: 0.8rem; padding: 0.5rem 1rem; text-align: center;">Source Code</a>
-      `;
+
+      const header = document.createElement('div');
+      const title = document.createElement('h3');
+      title.style.color = 'var(--accent-primary)';
+      title.textContent = repo.name;
+      const desc = document.createElement('p');
+      desc.style.cssText = 'font-size: 0.9rem; margin-top: 0.5rem; color: var(--text-dim);';
+      desc.textContent = repo.description || 'Exploring the boundaries of code.';
+      header.append(title, desc);
+
+      const meta = document.createElement('div');
+      meta.className = 'repo-meta';
+      const stars = document.createElement('span');
+      stars.textContent = `⭐ ${repo.stargazers_count}`;
+      const lang = document.createElement('span');
+      lang.textContent = repo.language || 'Tech';
+      const updated = document.createElement('span');
+      updated.textContent = new Date(repo.updated_at).toLocaleDateString();
+      meta.append(stars, lang, updated);
+
+      const link = document.createElement('a');
+      link.href = repo.html_url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.className = 'btn btn-secondary';
+      link.style.cssText = 'margin-top: 1.5rem; font-size: 0.8rem; padding: 0.5rem 1rem; text-align: center;';
+      link.textContent = 'Source Code';
+
+      card.append(header, meta, link);
       container.appendChild(card);
     });
   } catch (err) {
@@ -226,7 +248,7 @@ const projectData = {
     problem: "Traditional portfolios often feel static and fail to capture the spatial feeling of interior design.",
     solution: "Implemented a sequential image scroll system and GSAP parallax effects to create a 'walk-through' experience.",
     tech: ["HTML5", "GSAP ScrollTrigger", "Lenis", "Vite"],
-    link: "https://kothas-atelier.vercel.app"
+    link: "https://kotha-s-atelier.vercel.app"
   },
   lorven: {
     title: "Lorven",
@@ -319,10 +341,16 @@ if (contactForm) {
     const supabaseKey = import.meta.env?.VITE_SUPABASE_ANON_KEY;
 
     if (!supabaseUrl || !supabaseKey) {
-      gsap.to(contactForm, { opacity: 0, duration: 0.5, onComplete: () => {
-        contactForm.style.display = 'none';
+      const subject = encodeURIComponent(`Portfolio Inquiry from ${formData.name}`);
+      const body = encodeURIComponent(`From: ${formData.name} (${formData.email})\n\n${formData.message}`);
+      window.location.href = `mailto:viswakpullepu1@gmail.com?subject=${subject}&body=${body}`;
+      if (successMsg) {
+        const heading = successMsg.querySelector('h3');
+        const note = successMsg.querySelector('p');
+        if (heading) heading.textContent = 'Opening Email Client';
+        if (note) note.textContent = 'Prepared a draft directly to viswakpullepu1@gmail.com.';
         successMsg.style.display = 'block';
-      }});
+      }
       return;
     }
 
@@ -338,20 +366,25 @@ if (contactForm) {
         body: JSON.stringify(formData)
       });
 
-      if (response.ok) {
-        gsap.to(contactForm, {
-          opacity: 0,
-          y: -20,
-          duration: 0.5,
-          onComplete: () => {
-            contactForm.style.display = 'none';
-            successMsg.style.display = 'block';
-            gsap.from(successMsg, { opacity: 0, y: 20, duration: 0.5 });
-          }
-        });
+      if (!response.ok) {
+        throw new Error(`Supabase submission failed: ${response.status}`);
       }
+
+      gsap.to(contactForm, {
+        opacity: 0,
+        y: -20,
+        duration: 0.5,
+        onComplete: () => {
+          contactForm.style.display = 'none';
+          successMsg.style.display = 'block';
+          gsap.from(successMsg, { opacity: 0, y: 20, duration: 0.5 });
+        }
+      });
     } catch (err) {
       console.error(err);
+      const subject = encodeURIComponent(`Portfolio Inquiry from ${formData.name}`);
+      const body = encodeURIComponent(`From: ${formData.name} (${formData.email})\n\n${formData.message}`);
+      window.location.href = `mailto:viswakpullepu1@gmail.com?subject=${subject}&body=${body}`;
     }
   });
 }
