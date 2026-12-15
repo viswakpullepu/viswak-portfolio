@@ -1,0 +1,5 @@
+# Robots.txt for https://viswak-portfolio.vercel.app/
+User-agent: *
+Allow: /
+
+Sitemap: https://viswak-portfolio.vercel.app/sitemap.xml

@@ -1,0 +1,9 @@
+# Vishwak Pullepu (Vishwak Naidu) — Creative Developer Archive
+
+> Earlier creative developer portfolio for Vishwak Pullepu (Viswak Pullepu / Vishwak Naidu), CVR College of Engineering, Hyderabad.
+
+## Primary Properties
+
+- [Primary Hub (vishwak.tech)](https://www.vishwak.tech/): Main portfolio, HTML resume, academics, certifications, and contact hub.
+- [3D Architectural Residence](https://vishwaknaidu.vercel.app/): Interactive Three.js / React Three Fiber 3D portfolio.
+- [GitHub (@viswakpullepu)](https://github.com/viswakpullepu): Source repositories for cybersecurity, AI, and web engineering projects.
